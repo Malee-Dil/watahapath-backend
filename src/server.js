@@ -103,6 +103,7 @@ const API_PREFIX = `/api/${process.env.API_VERSION || 'v1'}`
 app.use(`${API_PREFIX}/auth`, authRoutes)
 app.use(`${API_PREFIX}/products`, productRoutes)
 app.use(`${API_PREFIX}/orders`, orderRoutes)
+app.use(`${API_PREFIX}/admin`, adminRoutes)
 
 /* ─────────────────────────────
    LEGACY ROUTES (FOR FRONTEND COMPATIBILITY)
