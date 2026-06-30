@@ -24,9 +24,11 @@ import { errorHandler, notFound } from './middleware/errorHandler.js'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-dotenv.config({
-  path: path.join(__dirname, '../.env')
-})
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config({
+    path: path.join(__dirname, '../.env')
+  })
+}
 
 // DB connection
 connectDB()
@@ -123,10 +125,9 @@ app.use(errorHandler)
 /* ─────────────────────────────
    START SERVER
 ───────────────────────────── */
-const PORT = process.env.PORT || 5000
+const PORT = process.env.PORT || 10000
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Watahapath API running in ${process.env.NODE_ENV} mode on port ${PORT}`)
   console.log(`📡 API Base: ${API_PREFIX}`)
-  console.log(`❤️ Health check: http://localhost:${PORT}/api/health`)
 })
