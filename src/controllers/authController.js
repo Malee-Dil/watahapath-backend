@@ -1,6 +1,11 @@
 import User from '../models/User.js'
 import generateToken from '../utils/generateToken.js'
 import { success, error } from '../utils/apiResponse.js'
+import { OAuth2Client } from 'google-auth-library'
+
+const googleClient = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID
+)
 
 /**
  * @route   POST /api/v1/auth/register
@@ -71,6 +76,107 @@ export const loginUser = async (req, res, next) => {
     const token = generateToken(user._id, user.role)
 
     return success(res, { token, user }, 'ප්‍රවේශය සාර්ථකයි')
+  } catch (err) {
+    next(err)
+  }
+}
+
+/**
+ * @route POST /api/v1/auth/google
+ * @access Public
+ */
+export const googleLogin = async (req, res, next) => {
+  try {
+    const { token } = req.body
+
+    if (!token) {
+      return error(
+        res,
+        'Google token is required',
+        400
+      )
+    }
+
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    })
+
+
+    const payload = ticket.getPayload()
+
+
+    const {
+      email,
+      name,
+      picture,
+      sub: googleId,
+    } = payload
+
+
+    let user = await User.findOne({
+      email,
+    })
+
+
+    // Existing user
+    if (user) {
+
+      // Link Google account if existing local account
+      if (!user.googleId) {
+        user.googleId = googleId
+        user.provider = 'google'
+
+        if (!user.avatarUrl) {
+          user.avatarUrl = picture
+        }
+
+        await user.save()
+      }
+
+    } 
+    // New Google user
+    else {
+
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        avatarUrl: picture,
+        provider: 'google',
+        role: 'customer',
+        status: 'active',
+      })
+
+    }
+
+
+    if (user.status === 'inactive') {
+      return error(
+        res,
+        'Your account is inactive',
+        403
+      )
+    }
+
+
+    const jwtToken = generateToken(
+      user._id,
+      user.role
+    )
+
+
+    return success(
+      res,
+      {
+        token: jwtToken,
+        user,
+      },
+      'Google login successful'
+    )
+
+
   } catch (err) {
     next(err)
   }

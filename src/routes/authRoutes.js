@@ -2,6 +2,7 @@ import express from 'express'
 import {
   registerUser,
   loginUser,
+  googleLogin,
   logoutUser,
   getMe,
   updateProfile,
@@ -25,6 +26,7 @@ const router = express.Router()
 
 router.post('/register', registerValidationRules, validate, registerUser)
 router.post('/login', loginValidationRules, validate, loginUser)
+router.post('/google', googleLogin)
 router.post('/logout', protect, logoutUser)
 router.get('/me', protect, getMe)
 router.put('/profile', protect, updateProfile)

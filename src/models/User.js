@@ -19,7 +19,6 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
       minlength: 6,
       select: false, // never return password by default in queries
     },
@@ -50,6 +49,16 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    googleId: {
+    type: String,
+    default: null,
+    },
+
+    provider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
     // Track when a producer was approved, useful for analytics later
     approvedAt: {
       type: Date,
@@ -61,7 +70,7 @@ const userSchema = new mongoose.Schema(
 
 // Hash password before saving — only runs if password field was modified
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next()
+  if (!this.isModified('password') || !this.password) return next()
   const salt = await bcrypt.genSalt(10)
   this.password = await bcrypt.hash(this.password, salt)
   next()
