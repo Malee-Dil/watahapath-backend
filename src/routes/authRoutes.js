@@ -21,6 +21,7 @@ import {
   registerValidationRules,
   loginValidationRules,
   changePasswordValidationRules,
+  completeProfileValidationRules,
 } from '../middleware/authValidation.js'
 
 const router = express.Router()
@@ -58,6 +59,8 @@ router.put(
 router.put(
  '/complete-profile',
  protect,
+ completeProfileValidationRules,
+ validate,
  completeProfile
 )
 

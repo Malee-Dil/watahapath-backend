@@ -41,3 +41,17 @@ export const changePasswordValidationRules = [
   body('newPassword')
     .isLength({ min: 6 }).withMessage('New password must be at least 6 characters'),
 ]
+
+export const completeProfileValidationRules = [
+  body('phone')
+    .trim()
+    .notEmpty()
+    .withMessage('Phone number is required')
+    .matches(/^[0-9+\-\s]*$/)
+    .withMessage('Invalid phone number format'),
+
+  body('address')
+    .trim()
+    .notEmpty()
+    .withMessage('Address is required')
+]
