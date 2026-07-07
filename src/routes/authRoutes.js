@@ -11,7 +11,8 @@ import {
   rejectProducer,
   getAllUsers,
   activateUser,
-  deactivateUser
+  deactivateUser,
+  completeProfile
 } from '../controllers/authController.js'
 import { protect } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
@@ -52,6 +53,12 @@ router.put(
   protect,
   allowRoles('admin'),
   deactivateUser
+)
+
+router.put(
+ '/complete-profile',
+ protect,
+ completeProfile
 )
 
 

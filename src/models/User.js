@@ -49,6 +49,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    profileCompleted: {
+      type: Boolean,
+      default: false,
+    },
     googleId: {
     type: String,
     default: null,

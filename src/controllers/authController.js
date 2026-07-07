@@ -147,6 +147,7 @@ export const googleLogin = async (req, res, next) => {
         provider: 'google',
         role: 'customer',
         status: 'active',
+        profileCompleted: false,
       })
 
     }
@@ -233,6 +234,53 @@ export const updateProfile = async (req, res, next) => {
 
     return success(res, user, 'පැතිකඩ යාවත්කාලීන කළා')
   } catch (err) {
+    next(err)
+  }
+}
+
+export const completeProfile = async (
+  req,
+  res,
+  next
+) => {
+  try {
+
+    const {
+      phone,
+      address,
+    } = req.body
+
+
+    const user = await User.findById(
+      req.user._id
+    )
+
+
+    if (!user) {
+      return error(
+        res,
+        'User not found',
+        404
+      )
+    }
+
+
+    user.phone = phone
+    user.address = address
+    user.profileCompleted = true
+
+
+    await user.save()
+
+
+    return success(
+      res,
+      user,
+      'Profile completed successfully'
+    )
+
+
+  } catch(err) {
     next(err)
   }
 }
